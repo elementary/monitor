@@ -11,12 +11,16 @@ public class Monitor.ProcessInfoIOStats : Gtk.Grid {
     private Gtk.Label cancelled_write_bytes_label;
 
     construct {
-        var io_label = new Granite.HeaderLabel (_("Read/Written"));
+        var io_label = new Granite.HeaderLabel (_("Read/Written")) {
+                ellipsize = Pango.EllipsizeMode.END
+            };
 
         write_bytes_label = create_label (_("N/A"));
         read_bytes_label = create_label (_("N/A"));
 
-        var cancelled_write_label = new Granite.HeaderLabel (_("Cancelled write"));
+        var cancelled_write_label = new Granite.HeaderLabel (_("Cancelled write")) {
+                ellipsize = Pango.EllipsizeMode.END
+            };
 
         cancelled_write_bytes_label = create_label (Utils.NO_DATA);
 
