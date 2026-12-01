@@ -64,7 +64,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
         column_view.append_column (cpu_column);
         column_view.append_column (mem_column);
         column_view.append_column (gpu_column);
-        
+
         // Currently, we're adding nvidia, amd and intel gpus to the gpu_list,
         // but there is only amd and intel support so far.
         // Since we do not have multi gpu support yet, we will hide the gpu 
