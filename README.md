@@ -28,7 +28,7 @@ libudisks2-dev
 libjson-glib-dev
 libflatpak-dev
 libsystemd-dev
-libxnvctrl-dev
+libnvidia-ml-dev
 liblivechart-2-dev
 libpci-dev
 libwingpanel-9-dev
@@ -36,6 +36,8 @@ meson
 ```
 
 If you plan to install WITHOUT the Wingpanel extension, you can remove `libwingpanel-9-dev`
+
+If want to install WITHOUT the NVidia GPU resource reading, you can remove `libnvidia-ml-dev`
 
 ### Clone, Build & Install
 
