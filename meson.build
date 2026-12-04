@@ -18,6 +18,8 @@ vala_flags = ['--vapidir', vapidir]
 
 if get_option('nvidia').enabled()
     vala_flags += ['--define', 'NVIDIA_SUPPORT']
+    # Can be uncommented to support V13+ of NVML
+    # vala_flags += ['--define', 'NVML_API_V13_OR_LATER']
 endif
 
 add_project_arguments(vala_flags, language: 'vala')
@@ -55,10 +57,10 @@ app_dependencies = [
     meson.get_compiler('c').find_library('pci'),
     meson.get_compiler('vala').find_library('pci', dirs: vapidir),
 
-    # Allow building without nvidia libraries because they're not packaged or does not run
-    # on some distros due to incompatibility with muslc. Also they're not needed on ARM architecture
-    meson.get_compiler('c').find_library('XNVCtrl', required: get_option('nvidia').enabled()),
-    meson.get_compiler('vala').find_library('libxnvctrl', dirs: vapidir, required: get_option('nvidia').enabled()),
+    # Allow building without nvidia libraries because they're not included by default on most distros.
+    # Also they're not needed on ARM architecture
+    meson.get_compiler('c').find_library('nvidia-ml', required: get_option('nvidia').enabled()),
+    meson.get_compiler('vala').find_library('nvidia-ml', dirs: vapidir, required: get_option('nvidia').enabled()),
 ]
 
 config_data = configuration_data()
