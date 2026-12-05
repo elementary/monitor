@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: io.elementary.monitor\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-20 11:01+0000\n"
-"PO-Revision-Date: 2026-11-24 21:04+0000\n"
+"PO-Revision-Date: 2026-12-03 20:04+0000\n"
 "Last-Translator: Davit Yedigaryan <davit.yedigaryan.1993@gmail.com>\n"
 "Language-Team: Armenian <https://l10n.elementaryos.org/projects/desktop/"
 "monitor/hy/>\n"
@@ -58,14 +58,14 @@ msgstr "N/A"
 #: src/Utils.vala:61
 #, c-format
 msgid "%.2f Ghz"
-msgstr "%.2f ԳՀց"
+msgstr "%.2f Գհց"
 
 #. /TRANSLATORS: The first param is the cpu frequency speed value and
 #. /the second param is the cpu frequency speed unit viz. "Mhz" for megahertz.
 #: src/Utils.vala:66
 #, c-format
 msgid "%.0f Mhz"
-msgstr "%.0f ՄՀց"
+msgstr "%.0f Մհց"
 
 #. /TRANSLATORS: The first param is the numeric value (as string) of network speed.
 #. /The second param with the appended "/s" is the network speed unit such as "Mb/s" for megabits per second.
@@ -105,7 +105,7 @@ msgstr[1] "%d վրկ առաջ"
 #, c-format
 msgid "%dm ago"
 msgid_plural "%dm ago"
-msgstr[0] "%d ր առաջ"
+msgstr[0] "%d րոպե առաջ"
 msgstr[1] "%d ր առաջ"
 
 #. I think the plural form is according to the last one??
