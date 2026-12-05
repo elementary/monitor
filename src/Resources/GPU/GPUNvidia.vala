@@ -1,6 +1,6 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2025 elementary, Inc. (https://elementary.io)
+ * SPDX-FileCopyrightText: 2025-2026 elementary, Inc. (https://elementary.io)
  */
 
 public class Monitor.GPUNvidia : IGPU, Object {
@@ -27,134 +27,152 @@ public class Monitor.GPUNvidia : IGPU, Object {
 
     protected string sysfs_path { get; set; }
 
-    public int nvidia_temperature = 0;
-
-    public int nvidia_memory_vram_used = 0;
-
-    public int nvidia_memory_vram_total = 0;
-
-    public int nvidia_memory_percentage = 0;
-
+    private uint64 nvidia_memory_vram_total = 0;
     public int nvidia_fb_percentage = 0;
-
-    public int nvidia_percentage = 0;
-
-    public char * nvidia_used = "";
-
-    public bool nvidia_resources_temperature;
-
-    public bool nvidia_resources_vram_used;
-
-    public bool nvidia_resources_vram_total;
-
-    public bool nvidia_resources_used;
-
-    public X.Display nvidia_display;
+    private string bus_id;
+    private bool initialized = false;
+    private Nvml.Device *device = null;
 
     public GPUNvidia (Pci.Access pci_access, Pci.Dev pci_device) {
+        bus_id = "%08x:%02x:%02x.%x".printf (
+            pci_device.domain, pci_device.bus, pci_device.dev, pci_device.func);
+
         name = pci_parse_name (pci_access, pci_device);
-        name = "nVidia® " + name;
+        name = "NVIDIA® " + name;
 
         sysfs_path = pci_parse_sysfs_path (pci_access, pci_device);
         driver_name = pci_device.get_string_property (Pci.FILL_DRIVER);
-    }
 
-    construct {
-        nvidia_display = new X.Display ();
-    }
-
-    private void update_nv_resources () {
 #if NVIDIA_SUPPORT
-        nvidia_resources_temperature = NVCtrl.XNVCTRLQueryAttribute (
-            nvidia_display,
-            0,
-            0,
-            NV_CTRL_GPU_CORE_TEMPERATURE,
-            &nvidia_temperature
-            );
-
-        if (!nvidia_resources_temperature) {
-            debug ("Could not query NV_CTRL_GPU_CORE_TEMPERATURE attribute!\n");
-            return;
+        // Initialize NVIDIA Management Library
+        initialized = check_nvml_success(Nvml.init (), "Failed to initialize NVIDIA GPU management");
+        if (initialized) {
+            info ("NVIDIA Management Library initialized");
+            init_nv_device ();
         }
-
-        nvidia_resources_vram_used = NVCtrl.XNVCTRLQueryTargetAttribute (
-            nvidia_display,
-            NV_CTRL_TARGET_TYPE_GPU,
-            0,
-            0,
-            NV_CTRL_USED_DEDICATED_GPU_MEMORY,
-            &nvidia_memory_vram_used
-            );
-
-        if (!nvidia_resources_vram_used) {
-            debug ("Could not query NV_CTRL_USED_DEDICATED_GPU_MEMORY attribute!\n");
-            return;
-        }
-
-        nvidia_resources_vram_total = NVCtrl.XNVCTRLQueryTargetAttribute (
-            nvidia_display,
-            NV_CTRL_TARGET_TYPE_GPU,
-            0,
-            0,
-            NV_CTRL_TOTAL_DEDICATED_GPU_MEMORY,
-            &nvidia_memory_vram_total
-            );
-
-        if (!nvidia_resources_vram_total) {
-            debug ("Could not query NV_CTRL_TOTAL_DEDICATED_GPU_MEMORY attribute!\n");
-            return;
-        }
-
-        nvidia_resources_used = NVCtrl.XNVCTRLQueryTargetStringAttribute (
-            nvidia_display,
-            NV_CTRL_TARGET_TYPE_GPU,
-            0,
-            0,
-            NV_CTRL_STRING_GPU_UTILIZATION,
-            &nvidia_used
-            );
-
-        // var str_used = (string)nvidia_used;
-        nvidia_percentage = int.parse (((string) nvidia_used).split_set ("=,")[1]);
-        nvidia_fb_percentage = int.parse (((string) nvidia_used).split_set ("=,")[3]);
-        debug ("USED_GRAPHICS: %d%\n", nvidia_percentage);
-        debug ("USED_FB_MEMORY: %d%\n", nvidia_fb_percentage);
 #endif
+    }
 
-        if (!nvidia_resources_used) {
-            debug ("Could not query NV_CTRL_STRING_GPU_UTILIZATION attribute!\n");
-            return;
+    private static bool check_nvml_success (Nvml.Return return_code, string warning_msg) {
+        if (Nvml.Return.SUCCESS != return_code) {
+            warning (warning_msg + ": %s", Nvml.error_string (return_code));
+
+            return false;
         }
 
+        return true;
+    }
+
+    /**
+     * Set the GPU NVML handle from the bus ID
+     */
+    private void init_nv_device () {
+        if (!initialized) {
+            return;
+        }
+        if (!check_nvml_success(Nvml.device_get_handle_by_pci_bus_id (bus_id, &device),
+                "Could not find the GPU: " + name))
+        {
+            // default to reading the only detected GPU data
+
+            // Get the number of NVIDIA GPUs
+            uint nvidia_gpu_count = uint.MAX;
+            if (!check_nvml_success(Nvml.device_get_count (&nvidia_gpu_count),
+                    "Failed to get NVIDIA GPU count"))
+            {
+                return;
+            } else if (nvidia_gpu_count == uint.MAX) {
+                warning ("Could not read NVIDIA GPU count");
+                return;
+            } else if (nvidia_gpu_count == 0U) {
+                warning ("Could not detect any NVIDIA GPU");
+                return;
+            } else if (nvidia_gpu_count > 1) {
+                warning ("Could not get the data of the given NVIDIA GPU");
+                return;
+            }
+
+            info ("Retrieving the GPU data of the only NVIDIA GPU instead");
+
+            check_nvml_success(Nvml.device_get_handle_by_index(0, &device),
+                "Failed to get NVIDIA GPU #0 handle");
+        }
     }
 
     private void update_temperature () {
-        temperature = nvidia_temperature;
+        if (device == null) { return; }
+
+#if NVML_API_V13_OR_LATER
+        var gpu_temperature = Nvml.Temperature () { version = Nvml.TEMPERATURE_V1, sensorType = Nvml.TemperatureSensors.TEMPERATURE_GPU };
+        if (check_nvml_success(
+                Nvml.device_get_temperature_v(device, &gpu_temperature),
+                "Failed to get NVIDIA GPU " + name + " temperature"))
+        {
+            temperature = gpu_temperature.temperature;
+        }
+#else
+        uint gpu_temperature = 0;
+        if (check_nvml_success(
+                Nvml.device_get_temperature(device, Nvml.TemperatureSensors.TEMPERATURE_GPU, &gpu_temperature),
+                "Failed to get NVIDIA GPU " + name + " temperature"))
+        {
+            temperature = (int) gpu_temperature;
+        }
+#endif
+
+        debug ("NVIDIA GPU %s temp is: %f", name, temperature);
     }
 
     private void update_memory_vram_used () {
-        memory_vram_used = (double) nvidia_memory_vram_used * 1000000.0;
+        if (device == null) { return; }
+
+        uint64 nvidia_memory_vram_used = 0;
+        var memory = Nvml.MemoryV2 () { version = Nvml.MEMORY_V2 };
+
+        if (check_nvml_success(Nvml.device_get_memory_info_v2 (device, &memory),
+                        "Failed to get NVIDIA GPU " + name + " VRAM usage"))
+        {
+            nvidia_memory_vram_used = memory.used;
+            // Total memory is read too
+            nvidia_memory_vram_total = memory.total;
+            debug ("NVIDIA GPU %s VRAM %" + uint64.FORMAT + " used on %" + uint64.FORMAT + " available", name,
+                nvidia_memory_vram_used, nvidia_memory_vram_total);
+        }
+
+        memory_vram_used = (double) nvidia_memory_vram_used * 1000.0;
     }
 
     private void update_memory_vram_total () {
-        memory_vram_total = (double) nvidia_memory_vram_total * 1000000.0;
+        memory_vram_total = (double) nvidia_memory_vram_total * 1000.0;
     }
 
     private void update_memory_percentage () {
+        if (device == null) { return; }
+        
         memory_percentage = (int) (Math.round ((memory_vram_used / memory_vram_total) * 100));
+    }
+
+    private void update_percentage () {
+        if (device == null) { return; }
+
+        var utilization = Nvml.Utilization ();
+
+        if (check_nvml_success(Nvml.device_get_utilization_rates (device, &utilization),
+                "Failed to get NVIDIA GPU " + name  +" resources usage"))
+        {
+            percentage = (int) utilization.gpu;
+            // Memory usage is read too
+            nvidia_fb_percentage = (int) utilization.memory;
+            debug ("NVIDIA GPU %s %d%% resources usage", name, percentage);
+            debug ("NVIDIA GPU %s %d%% memory bandwidth usage", name, nvidia_fb_percentage);
+        }
     }
 
     private void update_fb_percentage () {
         fb_percentage = nvidia_fb_percentage;
     }
 
-    private void update_percentage () {
-        percentage = nvidia_percentage;
-    }
-
     public void update () {
-        update_nv_resources ();
         update_temperature ();
         update_memory_vram_used ();
         update_memory_vram_total ();
