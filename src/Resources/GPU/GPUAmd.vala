@@ -29,7 +29,7 @@ public class Monitor.GPUAmd : IGPU, Object {
         name = pci_parse_name (pci_access, pci_device);
         name = "AMD® " + name;
 
-        sysfs_path = pci_parse_sysfs_path (pci_access, pci_device);
+        sysfs_path = pci_parse_sysfs_path (pci_device);
         driver_name = pci_device.get_string_property (Pci.FILL_DRIVER);
     }
 

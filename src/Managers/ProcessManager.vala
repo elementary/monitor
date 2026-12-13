@@ -124,7 +124,19 @@ namespace Monitor {
 
             /* go through each process and update it, removing the old ones */
             foreach (var process in process_list.values) {
-                if (!process.update (cpu_data.total, cpu_last_total)) {
+                if (process.update (cpu_data.total, cpu_last_total)) {
+                    // Handle GPU utilization specific to NVIDIA. We only check the most active one
+                    var active_gpu = Resources.get_default ().get_active_gpu ();
+                    if (active_gpu is GPUNvidia) {
+                        uint nvidia_gpu_percentage = 0;
+                        var nvidia_gpu = (GPUNvidia) active_gpu;
+                        nvidia_gpu_percentage = nvidia_gpu.get_gpu_utilization (
+                            MonitorApp.settings.get_int ("update-time"), process.stat.pid);
+                            process.update_nvidia_gpu_usage (nvidia_gpu_percentage);
+                    } else {
+                        process.update_gpu_usage ();
+                    }
+                } else {
                     /* process doesn't exist any more, flag it for removal! */
                     remove_me.add (process.stat.pid);
                 }
