@@ -176,7 +176,17 @@ namespace Nvml {
     );
 
 // This function is deprecated in v13 and removed later
-#if !NVML_API_V13_OR_LATER
+#if NVML_API_V13_OR_LATER
+    /**
+     * Retrieves the current temperature readings (in degrees C) for the given device.
+     * For NVML 13 or later
+     */
+    [CCode (cname = "nvmlDeviceGetTemperatureV")]
+    public static Return device_get_temperature_v (
+        Device *device,
+        Temperature *temperature
+   );
+#else
     /**
      * Retrieves the current temperature for the given device, in degrees C.
      * Deprecated in NVML 13, use nvml_device_get_temperature_v instead
@@ -186,16 +196,6 @@ namespace Nvml {
         Device *device,
         TemperatureSensors sensorType,
         uint *temperature
-   );
-#else
-    /**
-     * Retrieves the current temperature readings (in degrees C) for the given device.
-     * For NVML 13 or later
-     */
-    [CCode (cname = "nvmlDeviceGetTemperatureV")]
-    public static Return device_get_temperature_v (
-        Device *device,
-        Temperature *temperature
    );
 #endif
 

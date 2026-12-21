@@ -56,6 +56,10 @@ If want to install WITHOUT the NVidia GPU resource reading, you can remove `libn
    meson setup build --prefix=/usr
    ```
 
+   If you are building for NVIDIA with NVML version 14 or later, you have to
+   add `-Dnvidia-nvml-13-plus=enabled` to be able to compile.
+   You can check NVML version using `apt list --installed libnvidia-ml-dev`.
+
 3. Install:
    ```bash
    cd build

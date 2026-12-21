@@ -18,8 +18,9 @@ vala_flags = ['--vapidir', vapidir]
 
 if get_option('nvidia').enabled()
     vala_flags += ['--define', 'NVIDIA_SUPPORT']
-    # Can be uncommented to support V13+ of NVML
-    # vala_flags += ['--define', 'NVML_API_V13_OR_LATER']
+    if get_option('nvidia-nvml-13-plus').enabled()
+        vala_flags += ['--define', 'NVML_API_V13_OR_LATER']
+    endif
 endif
 
 add_project_arguments(vala_flags, language: 'vala')
