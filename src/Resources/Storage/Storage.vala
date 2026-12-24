@@ -118,39 +118,41 @@
 
 
 
-                    foreach (var disk in disks) {
-                        if (current_volume.device.contains (disk.key)) {
-                            disk.value.add_volume (current_volume);
-                            debug ("Adding volume %s to %s", current_volume.device, disk.key);
-                            //  debug ("  - block device: " + block_device.device);
-                            //  debug ("  - drive: " + block_device.drive);
-                            //  debug ("  - uuid: " + block_device.id_uuid);
-                            //  debug ("  - crypto_backing_device: " + block_device.crypto_backing_device);
-                            //  debug ("  - id: " + block_device.id);
-                            //  debug ("  - id_usage: " + block_device.id_usage);
-                            //  debug ("  - id_type: " + block_device.id_type);
-                            //  debug ("  - id_label: " + block_device.id_label);
-                            //  debug ("  - id_version: " + block_device.id_version);
-                        } else if (current_volume.device.has_prefix ("/dev/dm")) {
-                            debug ("Found logical volume: " + current_volume.device);
+                    if (current_volume.device.has_prefix ("/dev/dm")) {
+                        debug ("Found logical volume: " + current_volume.device);
 
-                            // getting names of slave volumes on which this volume is based
-                            var slaves_names = storage_parser.get_slaves_names (current_volume.device.split ("/")[2]);
+                        // getting names of slave volumes on which this volume is based
+                        var slaves_names = storage_parser.get_slaves_names (current_volume.device.split ("/")[2]);
 
-                            foreach (var slave_name in slaves_names) {
-                                current_volume.add_slave (slave_name);
+                        foreach (var slave_name in slaves_names) {
+                            current_volume.add_slave (slave_name);
+                        }
+                        logical_volumes.set (current_volume.device, current_volume);
+
+                        // if all slave volumes are coming from a single drive,
+                        // then we can calculate free space on this drive
+                        if (current_volume.strict_affiliation) {
+                            string affiliated_disk_device = current_volume.slaves[0][0:-1];
+
+                            var affiliated_disk = disks.get ("/dev/" + affiliated_disk_device);
+                            if (affiliated_disk != null) {
+                                affiliated_disk.free = affiliated_disk.free + current_volume.free;
                             }
-                            logical_volumes.set (current_volume.device, current_volume);
-
-                            // if all slave volumes are coming from a single drive,
-                            // then we can calculate free space on this drive
-                            if (current_volume.strict_affiliation) {
-                                string affiliated_disk_device = current_volume.slaves[0][0:-1];
-
-                                var affiliated_disk = disks.get ("/dev/" + affiliated_disk_device);
-                                if (affiliated_disk != null) {
-                                    affiliated_disk.free = affiliated_disk.free + current_volume.free;
-                                }
+                        }
+                    } else {
+                        foreach (var disk in disks) {
+                            if (current_volume.device.contains (disk.key)) {
+                                disk.value.add_volume (current_volume);
+                                debug ("Adding volume %s to %s", current_volume.device, disk.key);
+                                //  debug ("  - block device: " + block_device.device);
+                                //  debug ("  - drive: " + block_device.drive);
+                                //  debug ("  - uuid: " + block_device.id_uuid);
+                                //  debug ("  - crypto_backing_device: " + block_device.crypto_backing_device);
+                                //  debug ("  - id: " + block_device.id);
+                                //  debug ("  - id_usage: " + block_device.id_usage);
+                                //  debug ("  - id_type: " + block_device.id_type);
+                                //  debug ("  - id_label: " + block_device.id_label);
+                                //  debug ("  - id_version: " + block_device.id_version);
                             }
                         }
                     }
