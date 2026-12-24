@@ -28,7 +28,7 @@ libudisks2-dev
 libjson-glib-dev
 libflatpak-dev
 libsystemd-dev
-libxnvctrl-dev
+libnvidia-ml-dev
 liblivechart-2-dev
 libpci-dev
 libwingpanel-9-dev
@@ -36,6 +36,8 @@ meson
 ```
 
 If you plan to install WITHOUT the Wingpanel extension, you can remove `libwingpanel-9-dev`
+
+If want to install WITHOUT the NVidia GPU resource reading, you can remove `libnvidia-ml-dev`
 
 ### Clone, Build & Install
 
@@ -53,6 +55,10 @@ If you plan to install WITHOUT the Wingpanel extension, you can remove `libwingp
    ```bash
    meson setup build --prefix=/usr
    ```
+
+   If you are building for NVIDIA with NVML version 14 or later, you have to
+   add `-Dnvidia-nvml-13-plus=enabled` to be able to compile.
+   You can check NVML version using `apt list --installed libnvidia-ml-dev`.
 
 3. Install:
    ```bash

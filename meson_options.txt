@@ -1,2 +1,3 @@
 option('indicator-wingpanel', type : 'feature', value : 'disabled', description : 'Enables the Indicator for Wingpanel.')
-option('nvidia', type : 'feature', value : 'enabled', description : 'Build with NVIDIA support.')
+option('nvidia',              type : 'feature', value : 'enabled',  description : 'Build with NVIDIA support.')
+option('nvidia-nvml-13-plus', type : 'feature', value : 'disabled', description : 'Build with NVIDIA NVML 13+ support.')
