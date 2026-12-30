@@ -85,7 +85,7 @@ public class Monitor.Process : GLib.Object {
 
         last_total = 0;
 
-        drm = new ProcessDRM (_pid, update_interval);
+        
 
         io = {};
         stat = {};
@@ -105,6 +105,10 @@ public class Monitor.Process : GLib.Object {
         }
 
         exists = parse_stat () && read_cmdline ();
+        if (exists) {
+            drm = new ProcessDRM (_pid, update_interval);
+        }
+
         get_children_pids ();
         get_usage (0, 1);
 
