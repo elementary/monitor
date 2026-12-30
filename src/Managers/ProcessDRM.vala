@@ -75,7 +75,7 @@ public class Monitor.ProcessDRM : GLib.Object {
 
                 int fd_dir_fd = Posix.open (path_fd, Posix.O_RDONLY | Posix.O_DIRECTORY);
                 if (fd_dir_fd == -1) {
-                    warning ("Cannot open file descriptor: %s", path_fd);
+                    debug ("Cannot open file descriptor: %s", path_fd);
                     continue;
                 }
 
@@ -94,7 +94,6 @@ public class Monitor.ProcessDRM : GLib.Object {
                 warning (err.message);
             }
         }
-        // debug ("Found %d drm fdinfo files for pid %d", drm_files.size, pid);
     }
 
     public void update () {
