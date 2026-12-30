@@ -289,8 +289,8 @@ public class Monitor.Process : GLib.Object {
     }
 
     /**
-    * Reads the /proc/%pid%/cmdline file and updates from the information contained therein.
-    */
+     * Reads the /proc/%pid%/cmdline file and updates from the information contained therein.
+     */
     private bool read_cmdline () {
         string ? cmdline = ProcessUtils.read_file ("/proc/%d/cmdline".printf (stat.pid));
 
