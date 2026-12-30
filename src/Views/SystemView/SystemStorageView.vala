@@ -96,8 +96,10 @@ public class Monitor.SystemStorageView : Gtk.Box {
                 size = H3
             };
 
+            uint64 used = drive.free < drive.size ? drive.size - drive.free : 0;
+
             string size_string = format_size ((uint64) drive.size, IEC_UNITS);
-            string used_string = format_size ((uint64) (drive.size - drive.free), IEC_UNITS);
+            string used_string = format_size (used, IEC_UNITS);
 
             string drive_block_name_and_size_string = "%s 𐄁 %s / %s".printf (drive.device, used_string, size_string);
 
@@ -122,7 +124,7 @@ public class Monitor.SystemStorageView : Gtk.Box {
                 margin_bottom = 6
             };
             usagebar.add_css_class (Granite.STYLE_CLASS_FLAT);
-            usagebar.set_value (100.0 * (drive.size - drive.free) / drive.size);
+            usagebar.set_value (100.0 * used / drive.size);
 
             var drive_box = new Gtk.Box (VERTICAL, 0) {
                 margin_top = 6,
