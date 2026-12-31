@@ -1,6 +1,6 @@
 Source: io.elementary.monitor
 Section: utils
-Priority: extra
+Priority: optional
 Maintainer: Stanisław Dac <stadac@pm.me>
 Build-Depends: debhelper-compat (= 13),
                meson,
