@@ -28,3 +28,4 @@ Package: io.elementary.monitor
 Architecture: any
 Depends: ${misc:Depends}, ${shlibs:Depends}
 Description: Manage processes and monitor system resources
+ Display usage of system resources, filter and manage processes.
