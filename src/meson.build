@@ -75,7 +75,6 @@ source_app_files = [
 
     'Resources/GPU/IGPU.vala',
     'Resources/GPU/GPUAmd.vala',
-    'Resources/GPU/GPUNvidia.vala',
     'Resources/GPU/GPUIntel.vala',
 
     'Resources/Hwmon/HwmonPathsParser.vala',
@@ -92,6 +91,10 @@ source_app_files = [
     'Resources/Hwmon/HwmonPower.vala',
 
 ]
+
+if get_option('nvidia').enabled()
+    source_app_files += 'Resources/GPU/GPUNvidia.vala'
+endif
 
 executable(
     meson.project_name(),
