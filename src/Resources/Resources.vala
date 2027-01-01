@@ -74,7 +74,7 @@ public class Monitor.Resources : Object {
                     IGPU gpu = new GPUNvidia (pci_access, pci_device);
                     gpu_list.add (gpu);
                     break;
-#endif
+#endif /* NVIDIA_SUPPORT */
 
                 case Utils.PCI_VENDOR_ID_AMD:
                     debug ("PCI device: GPU: AMD %s", name);
