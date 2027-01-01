@@ -3,6 +3,7 @@
  * SPDX-FileCopyrightText: 2025-2026 elementary, Inc. (https://elementary.io)
  */
 
+#if NVIDIA_SUPPORT
 public class Monitor.GPUNvidia : IGPU, Object {
 
     public Gee.HashMap<string, HwmonTemperature> hwmon_temperatures { get; set; }
@@ -184,3 +185,4 @@ public class Monitor.GPUNvidia : IGPU, Object {
     }
 
 }
+#endif /* NVIDIA_SUPPORT */
