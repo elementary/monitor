@@ -43,14 +43,12 @@ public class Monitor.GPUNvidia : IGPU, Object {
         sysfs_path = pci_parse_sysfs_path (pci_access, pci_device);
         driver_name = pci_device.get_string_property (Pci.FILL_DRIVER);
 
-#if NVIDIA_SUPPORT
         // Initialize NVIDIA Management Library
         initialized = check_nvml_success (Nvml.init (), "Failed to initialize NVIDIA GPU management");
         if (initialized) {
             info ("NVIDIA Management Library initialized");
             init_nv_device ();
         }
-#endif
     }
 
     private static bool check_nvml_success (Nvml.Return return_code, string warning_msg) {
