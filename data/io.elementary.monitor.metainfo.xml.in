@@ -16,10 +16,10 @@
   </branding>
   <screenshots>
     <screenshot type="default">
-      <image>https://github.com/elementary/monitor/raw/0.17.2/data/screenshots/monitor-processes.png</image>
+      <image>https://github.com/elementary/monitor/raw/9.0.0/data/screenshots/monitor-processes.png</image>
     </screenshot>
     <screenshot>
-      <image>https://github.com/elementary/monitor/raw/0.17.2/data/screenshots/monitor-system.png</image>
+      <image>https://github.com/elementary/monitor/raw/9.0.0/data/screenshots/monitor-system.png</image>
     </screenshot>
   </screenshots>
   <developer id="org.elementaryos">
@@ -34,7 +34,7 @@
   <content_rating type="oars-1.1" />
 
   <releases>
-    <release version="9.0.0" date="2026-11-15">
+    <release version="9.0.0" date="2026-11-16">
       <description>
         <p>Other Improvements:</p>
         <ul>
