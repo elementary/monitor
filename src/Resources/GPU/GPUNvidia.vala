@@ -32,7 +32,11 @@ public class Monitor.GPUNvidia : IGPU, Object {
     public int nvidia_fb_percentage = 0;
     private string bus_id;
     private bool initialized = false;
+    private uint max_sample_size = 0;
+    private ProcessNvidiaGpuUtilization nvidia_gpu_utilization;
+
     private Nvml.Device *device = null;
+    private Nvml.ProcessesUtilizationInfo processes_utilization_info;
 
     public GPUNvidia (Pci.Access pci_access, Pci.Dev pci_device) {
         bus_id = "%08x:%02x:%02x.%x".printf (
@@ -41,7 +45,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
         name = pci_parse_name (pci_access, pci_device);
         name = "NVIDIA® " + name;
 
-        sysfs_path = pci_parse_sysfs_path (pci_access, pci_device);
+        sysfs_path = pci_parse_sysfs_path (pci_device);
         driver_name = pci_device.get_string_property (Pci.FILL_DRIVER);
 
 #if NVIDIA_SUPPORT
@@ -50,7 +54,17 @@ public class Monitor.GPUNvidia : IGPU, Object {
         if (initialized) {
             info ("NVIDIA Management Library initialized");
             init_nv_device ();
+
+
+            processes_utilization_info = Nvml.ProcessesUtilizationInfo () {
+                version = Nvml.PROCESS_UTILISATION_UTILIZATION_V1,
+                processSamplesCount = 0,
+                lastSeenTimeStamp = 0,
+                procUtilArray = null
+            };
         }
+
+        nvidia_gpu_utilization = new ProcessNvidiaGpuUtilization (pci_device);
 #endif
     }
 
@@ -69,6 +83,7 @@ public class Monitor.GPUNvidia : IGPU, Object {
      */
     private void init_nv_device () {
         if (!initialized) {
+            warning ("NVIDIA communication was not initialized, we should not be initializing the device");
             return;
         }
         if (!check_nvml_success (Nvml.device_get_handle_by_pci_bus_id (bus_id, &device),
@@ -176,6 +191,33 @@ public class Monitor.GPUNvidia : IGPU, Object {
         fb_percentage = nvidia_fb_percentage;
     }
 
+    private Nvml.ProcessesUtilizationInfo get_processes_utilization_info (uint64 last_seen_timestamp) {
+        if (!initialized || device == null) {
+            warning ("Cannot get GPU utilization for processes, as it has not be initialized");
+            return processes_utilization_info;
+        }
+
+        processes_utilization_info.processSamplesCount = max_sample_size;
+        processes_utilization_info.lastSeenTimeStamp = last_seen_timestamp;
+        var result = Nvml.device_get_processes_utilization_info (device, &processes_utilization_info);
+        if (Nvml.Return.SUCCESS == result) {
+            debug ("There are %u running processes on %s GPU", processes_utilization_info.processSamplesCount, name);
+        } else if (Nvml.Return.ERROR_INSUFFICIENT_SIZE == result) {
+            max_sample_size = processes_utilization_info.processSamplesCount;
+            processes_utilization_info.procUtilArray = new Nvml.ProcessUtilizationInfo[max_sample_size];
+
+            return get_processes_utilization_info (last_seen_timestamp);
+        } else if (Nvml.Return.ERROR_NOT_FOUND == result) {
+            // We get "Not Found" when there is no process running on the GPU
+            processes_utilization_info.processSamplesCount = max_sample_size;
+            debug ("No running process on %s GPU\n", name);
+        } else {
+            check_nvml_success (result, "Failed to get processes usage for " + name);
+        }
+
+        return processes_utilization_info;
+    }
+
     public void update () {
         update_temperature ();
         update_memory_vram_used ();
@@ -184,5 +226,15 @@ public class Monitor.GPUNvidia : IGPU, Object {
         update_percentage ();
     }
 
+    /// Get the GPU utilization of a given PID.
+    /// Values are updated only if the update interval is elapsed since the last update
+    public uint get_gpu_utilization (int update_interval, int pid) {
+        if (nvidia_gpu_utilization.needs_update (update_interval)) {
+            var processes_info = get_processes_utilization_info (nvidia_gpu_utilization.last_update_timestamp);
+            nvidia_gpu_utilization.update_processes_info (processes_info);
+        }
+
+        return nvidia_gpu_utilization.read (pid);
+    }
 }
 #endif /* NVIDIA_SUPPORT */

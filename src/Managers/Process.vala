@@ -115,19 +115,32 @@ public class Monitor.Process : GLib.Object {
         gpu_percentage = 0;
     }
 
-    // Updates the process to get latest information
-    // Returns if the update was successful
+    // Updates the process to get latest information. 
+    // Returns weither the update was successful
     public bool update (uint64 cpu_total, uint64 cpu_last_total) {
         exists = parse_stat ();
         if (exists) {
             get_usage (cpu_total, cpu_last_total);
-            drm.update ();
-            gpu_percentage = drm.gpu_percentage;
             parse_io ();
             parse_statm ();
             get_open_files ();
         }
         return exists;
+    }
+
+    /// The GPU usage is read from DRM virtual files.
+    public void update_gpu_usage () {
+        if (exists) {
+            drm.update ();
+            gpu_percentage = drm.gpu_percentage;
+        }
+    }
+
+    /// The GPU usage must be given
+    public void update_nvidia_gpu_usage (double gpu_percentage) {
+        if (exists) {
+            this.gpu_percentage = gpu_percentage;
+        }
     }
 
     // Kills the process

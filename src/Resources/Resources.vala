@@ -99,8 +99,7 @@ public class Monitor.Resources : Object {
         }
     }
 
-    public ResourcesSerialized serialize () {
-
+    public IGPU get_active_gpu () {
         // quick fix; so no need to comment out GPU
         // code for Indicator and Preferences
         IGPU active_gpu = gpu_list.size > 0 ? gpu_list.first () : null;
@@ -110,6 +109,11 @@ public class Monitor.Resources : Object {
                 active_gpu = gpu;
             }
         }
+        return active_gpu;
+    }
+
+    public ResourcesSerialized serialize () {
+        IGPU active_gpu = get_active_gpu ();
 
         return ResourcesSerialized () {
                    cpu_percentage = cpu.percentage,
